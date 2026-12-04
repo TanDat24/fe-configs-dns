@@ -75,14 +75,14 @@ export async function apiJson<T>(path: string, init?: ApiJsonInit): Promise<T> {
   let res: Response;
   try {
     if (typeof navigator !== "undefined" && navigator.onLine === false) {
-      throw new ApiError("Mat ket noi Internet. Vui long kiem tra mang.", 0);
+      throw new ApiError("Mất kết nối Internet. Vui lòng kiểm tra mạng.", 0);
     }
     res = await fetchWithRetry(path, requestInit, retry);
   } catch (err) {
     if (err instanceof ApiError) {
       throw err;
     }
-    throw new ApiError("Khong the ket noi may chu. He thong se tu thu lai.", 0, err);
+    throw new ApiError("Không thể kết nối máy chủ. Hệ thống sẽ tự thử lại.", 0, err);
   }
 
   let parsed: unknown;

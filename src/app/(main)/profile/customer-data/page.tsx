@@ -43,9 +43,9 @@ export default function CustomerDataPage() {
       setName(item?.name ?? "");
       setPhone(item?.phone ?? "");
       setAddress(item?.address ?? "");
-      setInfoMessage("Da tai thong tin user.");
+      setInfoMessage("Đã tải thông tin user.");
     } catch (err) {
-      setInfoMessage(err instanceof ApiError ? err.message : "Khong tai duoc user info.");
+      setInfoMessage(err instanceof ApiError ? err.message : "Không tải được user info.");
     } finally {
       setLoadingInfo(false);
     }
@@ -57,9 +57,9 @@ export default function CustomerDataPage() {
     setInfoMessage(null);
     try {
       const res = await upsertMyUserInfo({ name, phone, address });
-      setInfoMessage(res.message || "Da luu user info.");
+      setInfoMessage(res.message || "Đã lưu user info.");
     } catch (err) {
-      setInfoMessage(err instanceof ApiError ? err.message : "Luu user info that bai.");
+      setInfoMessage(err instanceof ApiError ? err.message : "Lưu user info thất bại.");
     } finally {
       setSavingInfo(false);
     }
@@ -68,7 +68,7 @@ export default function CustomerDataPage() {
   async function loadOrderData() {
     const orderId = Number(orderIdInput);
     if (!Number.isInteger(orderId) || orderId <= 0) {
-      setListMessage("Nhap orderId hop le.");
+      setListMessage("Nhập orderId hợp lệ.");
       return;
     }
     setLoadingList(true);
@@ -80,9 +80,9 @@ export default function CustomerDataPage() {
       ]);
       setContacts(contactRes.items.map((x) => ({ id: x.id, name: x.name, email: x.email })));
       setItems(itemRes.items.map((x) => ({ id: x.id, title: x.title, total: x.total })));
-      setListMessage("Da tai danh sach contacts/items.");
+      setListMessage("Đã tải danh sách contacts/items.");
     } catch (err) {
-      setListMessage(err instanceof ApiError ? err.message : "Tai du lieu order that bai.");
+      setListMessage(err instanceof ApiError ? err.message : "Tải dữ liệu order thất bại.");
     } finally {
       setLoadingList(false);
     }
@@ -93,9 +93,9 @@ export default function CustomerDataPage() {
     try {
       await deleteOrderContact(id);
       setContacts((prev) => prev.filter((x) => x.id !== id));
-      setListMessage("Da xoa contact.");
+      setListMessage("Đã xóa contact.");
     } catch (err) {
-      setListMessage(err instanceof ApiError ? err.message : "Xoa contact that bai.");
+      setListMessage(err instanceof ApiError ? err.message : "Xóa contact thất bại.");
     }
   }
 
@@ -104,9 +104,9 @@ export default function CustomerDataPage() {
     try {
       await deleteOrderItem(id);
       setItems((prev) => prev.filter((x) => x.id !== id));
-      setListMessage("Da xoa item.");
+      setListMessage("Đã xóa item.");
     } catch (err) {
-      setListMessage(err instanceof ApiError ? err.message : "Xoa item that bai.");
+      setListMessage(err instanceof ApiError ? err.message : "Xóa item thất bại.");
     }
   }
 
@@ -114,7 +114,7 @@ export default function CustomerDataPage() {
     e.preventDefault();
     const orderId = Number(orderIdInput);
     if (!Number.isInteger(orderId) || orderId <= 0) {
-      setListMessage("Nhap orderId hop le truoc khi luu contact.");
+      setListMessage("Nhập orderId hợp lệ trước khi lưu contact.");
       return;
     }
     setSavingContact(true);
@@ -124,13 +124,13 @@ export default function CustomerDataPage() {
         name: contactName,
         email: contactEmail,
       });
-      setListMessage("Da luu contact.");
+      setListMessage("Đã lưu contact.");
       setContactId("");
       setContactName("");
       setContactEmail("");
       await loadOrderData();
     } catch (err) {
-      setListMessage(err instanceof ApiError ? err.message : "Luu contact that bai.");
+      setListMessage(err instanceof ApiError ? err.message : "Lưu contact thất bại.");
     } finally {
       setSavingContact(false);
     }
@@ -140,7 +140,7 @@ export default function CustomerDataPage() {
     e.preventDefault();
     const orderId = Number(orderIdInput);
     if (!Number.isInteger(orderId) || orderId <= 0) {
-      setListMessage("Nhap orderId hop le truoc khi luu item.");
+      setListMessage("Nhập orderId hợp lệ trước khi lưu item.");
       return;
     }
     setSavingItem(true);
@@ -150,13 +150,13 @@ export default function CustomerDataPage() {
         title: itemTitle,
         total: itemTotal ? Number(itemTotal) : 0,
       });
-      setListMessage("Da luu item.");
+      setListMessage("Đã lưu item.");
       setItemId("");
       setItemTitle("");
       setItemTotal("");
       await loadOrderData();
     } catch (err) {
-      setListMessage(err instanceof ApiError ? err.message : "Luu item that bai.");
+      setListMessage(err instanceof ApiError ? err.message : "Lưu item thất bại.");
     } finally {
       setSavingItem(false);
     }
@@ -175,20 +175,20 @@ export default function CustomerDataPage() {
             disabled={loadingInfo}
             className="rounded-md border border-zinc-300 px-3 py-1 text-sm hover:bg-zinc-50 disabled:opacity-60"
           >
-            {loadingInfo ? "Dang tai..." : "Tai du lieu"}
+            {loadingInfo ? "Đang tải..." : "Tải dữ liệu"}
           </button>
         </div>
         <form className="grid gap-3 md:grid-cols-3" onSubmit={onSaveInfo}>
-          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Ho ten" className="rounded-md border border-zinc-300 px-3 py-2 text-sm" />
-          <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="So dien thoai" className="rounded-md border border-zinc-300 px-3 py-2 text-sm" />
-          <input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Dia chi" className="rounded-md border border-zinc-300 px-3 py-2 text-sm" />
+          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Họ tên" className="rounded-md border border-zinc-300 px-3 py-2 text-sm" />
+          <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Số điện thoại" className="rounded-md border border-zinc-300 px-3 py-2 text-sm" />
+          <input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Địa chỉ" className="rounded-md border border-zinc-300 px-3 py-2 text-sm" />
           <div className="md:col-span-3">
             <button
               type="submit"
               disabled={savingInfo}
               className="rounded-md bg-zinc-900 px-4 py-2 text-sm text-white hover:bg-zinc-800 disabled:opacity-60"
             >
-              {savingInfo ? "Dang luu..." : "Luu user info"}
+              {savingInfo ? "Đang lưu..." : "Lưu user info"}
             </button>
           </div>
         </form>
@@ -200,7 +200,7 @@ export default function CustomerDataPage() {
           <input
             value={orderIdInput}
             onChange={(e) => setOrderIdInput(e.target.value)}
-            placeholder="Nhap orderId"
+            placeholder="Nhập orderId"
             className="w-56 rounded-md border border-zinc-300 px-3 py-2 text-sm"
           />
           <button
@@ -209,31 +209,31 @@ export default function CustomerDataPage() {
             disabled={loadingList}
             className="rounded-md bg-zinc-900 px-4 py-2 text-sm text-white hover:bg-zinc-800 disabled:opacity-60"
           >
-            {loadingList ? "Dang tai..." : "Tai du lieu order"}
+            {loadingList ? "Đang tải..." : "Tải dữ liệu order"}
           </button>
         </div>
 
         <div className="mb-4 grid gap-4 md:grid-cols-2">
           <form onSubmit={onSaveContact} className="rounded-lg border border-zinc-200 p-3">
-            <h3 className="mb-2 font-medium">Them / Sua Contact</h3>
+            <h3 className="mb-2 font-medium">Thêm / Sửa Contact</h3>
             <div className="grid gap-2">
-              <input value={contactId} onChange={(e) => setContactId(e.target.value)} placeholder="ID (bo trong de tao moi)" className="rounded-md border border-zinc-300 px-3 py-2 text-sm" />
-              <input value={contactName} onChange={(e) => setContactName(e.target.value)} placeholder="Ten contact" className="rounded-md border border-zinc-300 px-3 py-2 text-sm" />
+              <input value={contactId} onChange={(e) => setContactId(e.target.value)} placeholder="ID (bỏ trống để tạo mới)" className="rounded-md border border-zinc-300 px-3 py-2 text-sm" />
+              <input value={contactName} onChange={(e) => setContactName(e.target.value)} placeholder="Tên contact" className="rounded-md border border-zinc-300 px-3 py-2 text-sm" />
               <input value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} placeholder="Email contact" className="rounded-md border border-zinc-300 px-3 py-2 text-sm" />
               <button type="submit" disabled={savingContact} className="rounded-md bg-zinc-900 px-4 py-2 text-sm text-white hover:bg-zinc-800 disabled:opacity-60">
-                {savingContact ? "Dang luu..." : "Luu contact"}
+                {savingContact ? "Đang lưu..." : "Lưu contact"}
               </button>
             </div>
           </form>
 
           <form onSubmit={onSaveItem} className="rounded-lg border border-zinc-200 p-3">
-            <h3 className="mb-2 font-medium">Them / Sua Item</h3>
+            <h3 className="mb-2 font-medium">Thêm / Sửa Item</h3>
             <div className="grid gap-2">
-              <input value={itemId} onChange={(e) => setItemId(e.target.value)} placeholder="ID (bo trong de tao moi)" className="rounded-md border border-zinc-300 px-3 py-2 text-sm" />
-              <input value={itemTitle} onChange={(e) => setItemTitle(e.target.value)} placeholder="Tieu de item" className="rounded-md border border-zinc-300 px-3 py-2 text-sm" />
+              <input value={itemId} onChange={(e) => setItemId(e.target.value)} placeholder="ID (bỏ trống để tạo mới)" className="rounded-md border border-zinc-300 px-3 py-2 text-sm" />
+              <input value={itemTitle} onChange={(e) => setItemTitle(e.target.value)} placeholder="Tiêu đề item" className="rounded-md border border-zinc-300 px-3 py-2 text-sm" />
               <input value={itemTotal} onChange={(e) => setItemTotal(e.target.value)} placeholder="Total" className="rounded-md border border-zinc-300 px-3 py-2 text-sm" />
               <button type="submit" disabled={savingItem} className="rounded-md bg-zinc-900 px-4 py-2 text-sm text-white hover:bg-zinc-800 disabled:opacity-60">
-                {savingItem ? "Dang luu..." : "Luu item"}
+                {savingItem ? "Đang lưu..." : "Lưu item"}
               </button>
             </div>
           </form>
@@ -246,11 +246,11 @@ export default function CustomerDataPage() {
               {contacts.map((c, idx) => (
                 <li key={c.id ?? `contact-${idx}`} className="flex items-center justify-between rounded border border-zinc-200 px-3 py-2 text-sm">
                   <div>
-                    <div>{c.name || "(Khong ten)"}</div>
+                    <div>{c.name || "(Không tên)"}</div>
                     <div className="text-zinc-500">{c.email || "-"}</div>
                   </div>
                   <button type="button" onClick={() => onDeleteContact(c.id)} className="text-red-600 hover:underline">
-                    Xoa
+                    Xóa
                   </button>
                 </li>
               ))}
@@ -262,11 +262,11 @@ export default function CustomerDataPage() {
               {items.map((i, idx) => (
                 <li key={i.id ?? `item-${idx}`} className="flex items-center justify-between rounded border border-zinc-200 px-3 py-2 text-sm">
                   <div>
-                    <div>{i.title || "(Khong tieu de)"}</div>
+                    <div>{i.title || "(Không tiêu đề)"}</div>
                     <div className="text-zinc-500">Total: {typeof i.total === "number" ? i.total : 0}</div>
                   </div>
                   <button type="button" onClick={() => onDeleteItem(i.id)} className="text-red-600 hover:underline">
-                    Xoa
+                    Xóa
                   </button>
                 </li>
               ))}

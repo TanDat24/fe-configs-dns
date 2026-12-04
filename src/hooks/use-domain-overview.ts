@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { getViewer } from "@/lib/api/auth";
 import { ApiError } from "@/lib/api/client";
 import type {
@@ -13,8 +13,6 @@ import type {
 } from "@/lib/domain-types";
 import type { DomainOption } from "@/lib/api/domain";
 import {
-  addDomainToMe,
-  linkDomainToMe,
   loadDomainBootData,
   loadDomainDetail,
   saveDomainOverview,
@@ -23,12 +21,6 @@ import {
   saveDomainTwoFactor,
   updateMyPassword,
 } from "@/services/domain-overview-service";
-
-const DEFAULT_DOMAIN_NAME = "raotin247.com";
-
-function toSlugFromDomain(domain: string): string {
-  return domain.trim().toLowerCase().replace(/\./g, "-");
-}
 
 function redirectToLogout() {
   const nextPath = `${window.location.pathname}${window.location.search}`;
@@ -45,9 +37,6 @@ export function useDomainOverview() {
   const [error, setError] = useState<string | null>(null);
   const [savingField, setSavingField] = useState<DomainJsonField | null>(null);
   const [savingOverview, setSavingOverview] = useState(false);
-  const [linkingDomain, setLinkingDomain] = useState(false);
-
-  const fallbackSlug = useMemo(() => toSlugFromDomain(DEFAULT_DOMAIN_NAME), []);
 
   useEffect(() => {
     let cancelled = false;
@@ -68,15 +57,14 @@ export function useDomainOverview() {
           setLoading(false);
           return;
         }
-        const preferred = domainList.find((d) => d.slug === fallbackSlug) ?? domainList[0];
-        setSelectedSlug(preferred?.slug ?? fallbackSlug);
+        setSelectedSlug(domainList[0]?.slug ?? "");
       } catch (err) {
         if (!cancelled) {
           if (err instanceof ApiError && err.status === 401) {
             redirectToLogout();
             return;
           }
-          setError(err instanceof ApiError ? err.message : "Khong tai duoc danh sach ten mien.");
+          setError(err instanceof ApiError ? err.message : "Không tải được danh sách tên miền.");
           setLoading(false);
         }
       }
@@ -84,7 +72,7 @@ export function useDomainOverview() {
     return () => {
       cancelled = true;
     };
-  }, [fallbackSlug]);
+  }, []);
 
   useEffect(() => {
     if (!selectedSlug) return;
@@ -102,7 +90,7 @@ export function useDomainOverview() {
             redirectToLogout();
             return;
           }
-          setError(err instanceof ApiError ? err.message : "Khong tai duoc du lieu ten mien.");
+          setError(err instanceof ApiError ? err.message : "Không tải được dữ liệu tên miền.");
         }
       } finally {
         if (!cancelled) setLoading(false);
@@ -114,7 +102,7 @@ export function useDomainOverview() {
   }, [selectedSlug]);
 
   async function saveTab(field: DomainJsonField, payload: unknown) {
-    if (!domainData) throw new Error("Thieu du lieu ten mien.");
+    if (!domainData) throw new Error("Thiếu dữ liệu tên miền.");
     const previous = domainData;
     setSavingField(field);
     setDomainData((prev) => (prev ? { ...prev, [field]: payload } : prev));
@@ -144,7 +132,7 @@ export function useDomainOverview() {
   }
 
   async function saveSecurityServices(services: SecurityService[]) {
-    if (!domainData) throw new Error("Thieu du lieu ten mien.");
+    if (!domainData) throw new Error("Thiếu dữ liệu tên miền.");
     const previous = domainData;
     setSavingField("security_services_json");
     setDomainData((prev) => (prev ? { ...prev, security_services_json: services } : prev));
@@ -159,7 +147,7 @@ export function useDomainOverview() {
   }
 
   async function saveTwoFactor(enabled: boolean) {
-    if (!domainData) throw new Error("Thieu du lieu ten mien.");
+    if (!domainData) throw new Error("Thiếu dữ liệu tên miền.");
     const previous = domainData;
     setSavingField("two_factor_enabled");
     setDomainData((prev) => (prev ? { ...prev, two_factor_enabled: enabled ? "1" : "0" } : prev));
@@ -181,62 +169,6 @@ export function useDomainOverview() {
     await updateMyPassword(input);
   }
 
-  async function refreshDomains(nextSlug?: string) {
-    const { domains: domainList, templates: tpl, securityPackages: secPackages } =
-      await loadDomainBootData();
-    setDomains(domainList);
-    setTemplates(tpl);
-    setSecurityPackages(secPackages);
-    if (domainList.length === 0) {
-      setSelectedSlug("");
-      setDomainData(null);
-      return;
-    }
-    if (nextSlug && domainList.some((d) => d.slug === nextSlug)) {
-      setSelectedSlug(nextSlug);
-      return;
-    }
-    if (!selectedSlug || !domainList.some((d) => d.slug === selectedSlug)) {
-      setSelectedSlug(domainList[0].slug);
-    }
-  }
-
-  async function linkDomain(domain: string, force?: boolean) {
-    setLinkingDomain(true);
-    setError(null);
-    try {
-      const result = await linkDomainToMe({ domain, force });
-      await refreshDomains(result.slug);
-    } catch (err) {
-      if (err instanceof ApiError && err.status === 401) {
-        redirectToLogout();
-        return;
-      }
-      setError(err instanceof Error ? err.message : "Lien ket ten mien that bai.");
-      throw err;
-    } finally {
-      setLinkingDomain(false);
-    }
-  }
-
-  async function addDomain(domain: string, force?: boolean) {
-    setLinkingDomain(true);
-    setError(null);
-    try {
-      const result = await addDomainToMe({ domain, force });
-      await refreshDomains(result.slug);
-    } catch (err) {
-      if (err instanceof ApiError && err.status === 401) {
-        redirectToLogout();
-        return;
-      }
-      setError(err instanceof Error ? err.message : "Them ten mien that bai.");
-      throw err;
-    } finally {
-      setLinkingDomain(false);
-    }
-  }
-
   return {
     domainData,
     domains,
@@ -248,14 +180,11 @@ export function useDomainOverview() {
     error,
     savingField,
     savingOverview,
-    linkingDomain,
     saveTab,
     saveOverview,
     saveSecurityServices,
     saveTwoFactor,
     handleChangePassword,
-    linkDomain,
-    addDomain,
-    defaultDomainName: DEFAULT_DOMAIN_NAME,
+    defaultDomainName: domains.find((d) => d.slug === selectedSlug)?.domain ?? "",
   };
 }

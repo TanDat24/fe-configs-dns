@@ -62,7 +62,7 @@ export async function saveDomainOverviewFields(input: {
     await saveDomainJsonTab({ domainId: input.domainId, field, payload: value });
   }
 
-  return { message: "Da luu thong tin tong quan." };
+  return { message: "Đã lưu thông tin tong quan." };
 }
 
 export async function linkDomainToCurrentUser(input: { domain: string; force?: boolean }): Promise<{

@@ -50,14 +50,14 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const endpoint = process.env.WP_GRAPHQL_URL;
   if (!endpoint) {
-    return NextResponse.json({ message: "Thieu WP_GRAPHQL_URL." }, { status: 500 });
+    return NextResponse.json({ message: "Thiếu WP_GRAPHQL_URL." }, { status: 500 });
   }
 
   const cookieStore = await cookies();
   const refreshToken = cookieStore.get(WP_REFRESH_COOKIE_NAME)?.value ?? "";
 
   if (refreshToken === "") {
-    return NextResponse.json({ message: "Chua dang nhap." }, { status: 401 });
+    return NextResponse.json({ message: "Chưa đăng nhập." }, { status: 401 });
   }
 
   const result = await wpGraphqlRefreshAuthToken(endpoint, refreshToken);

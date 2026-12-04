@@ -83,17 +83,17 @@ export async function wpUploadMyCccd(
 
     const payload = json.data?.uploadMyCccd;
     if (!payload?.ok || !payload.fileUrl) {
-      return { ok: false, status: 400, message: payload?.message ?? "Tai CCCD that bai." };
+      return { ok: false, status: 400, message: payload?.message ?? "Tải CCCD thất bại." };
     }
 
     return {
       ok: true,
       fileUrl: payload.fileUrl,
       side: payload.side === "back" ? "back" : "front",
-      message: payload.message ?? "Da tai CCCD thanh cong.",
+      message: payload.message ?? "Đã tải CCCD thành công.",
     };
   } catch {
-    return { ok: false, status: 502, message: "Khong ket noi duoc may chu WordPress." };
+    return { ok: false, status: 502, message: "Không kết nối được máy chủ WordPress." };
   }
 }
 
@@ -131,7 +131,7 @@ export async function wpGetMyCccdReviewStatus(
       message: payload?.message ?? "",
     };
   } catch {
-    return { ok: false, status: 502, message: "Khong ket noi duoc may chu WordPress." };
+    return { ok: false, status: 502, message: "Không kết nối được máy chủ WordPress." };
   }
 }
 

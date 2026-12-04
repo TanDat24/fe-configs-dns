@@ -82,7 +82,7 @@ export function useUserContactMutations(domainId?: number) {
         typeof domainId === "number" ? { domainId } : undefined,
       );
       if (!result.ok) {
-        throw new Error(result.message || "Luu contact that bai.");
+        throw new Error(result.message || "Lưu contact thất bại.");
       }
       return result;
     },
@@ -93,7 +93,7 @@ export function useUserContactMutations(domainId?: number) {
     mutationFn: async ({ id }: { id: number; contactType: ContactType }) => {
       const result = await deleteMyUserContact(id);
       if (!result.ok) {
-        throw new Error(result.message || "Xoa contact that bai.");
+        throw new Error(result.message || "Xóa contact thất bại.");
       }
       return result;
     },
@@ -110,5 +110,5 @@ export function getUserContactsErrorMessage(err: unknown): string {
   if (err instanceof Error) {
     return err.message;
   }
-  return "Khong tai duoc contact.";
+  return "Không tải được contact.";
 }

@@ -62,11 +62,11 @@ export async function wpGraphqlChangePassword(
 
     const payload = json.data?.changeMyPassword;
     if (!payload?.ok) {
-      return { ok: false, status: 400, message: payload?.message ?? "Khong doi duoc mat khau." };
+      return { ok: false, status: 400, message: payload?.message ?? "Không đổi được mật khẩu." };
     }
 
-    return { ok: true, message: payload.message ?? "Da doi mat khau." };
+    return { ok: true, message: payload.message ?? "Đã đổi mật khẩu." };
   } catch {
-    return { ok: false, status: 502, message: "Loi ket noi WordPress." };
+    return { ok: false, status: 502, message: "Lỗi kết nối WordPress." };
   }
 }

@@ -19,9 +19,9 @@ export async function emailVerificationStatusResponse() {
     { status, headers: { "Cache-Control": "private, no-store" } },
   );
   const endpoint = getWpGraphqlEndpoint();
-  if (!endpoint) return respond({ message: "Cau hinh he thong chua day du." }, 500);
+  if (!endpoint) return respond({ message: "Cấu hình hệ thống chưa đầy đủ." }, 500);
   const token = (await cookies()).get(WP_AUTH_COOKIE_NAME)?.value;
-  if (!token) return respond({ message: "Ban can dang nhap de tiep tuc." }, 401);
+  if (!token) return respond({ message: "Bạn cần đăng nhập để tiếp tục." }, 401);
   const result = await wpGetEmailVerificationStatus(endpoint, token);
   if (!result.ok) {
     logApiError(requestId, "/api/auth/email-verification", "email_verification_status_failed", { status: result.status });
@@ -37,11 +37,11 @@ export async function emailVerificationResponse(request: Request, operation: "se
     { status, headers: { "Cache-Control": "private, no-store" } },
   );
   const endpoint = getWpGraphqlEndpoint();
-  if (!endpoint) return respond({ message: "Cau hinh he thong chua day du." }, 500);
-  if (!verifySameOriginCsrf(request)) return respond({ message: "Yeu cau khong hop le." }, 403);
+  if (!endpoint) return respond({ message: "Cấu hình hệ thống chưa đầy đủ." }, 500);
+  if (!verifySameOriginCsrf(request)) return respond({ message: "Yêu cầu không hợp lệ." }, 403);
 
   const token = (await cookies()).get(WP_AUTH_COOKIE_NAME)?.value;
-  if (!token) return respond({ message: "Ban can dang nhap de tiep tuc." }, 401);
+  if (!token) return respond({ message: "Bạn cần đăng nhập để tiếp tục." }, 401);
 
   const limit = enforceRateLimit({
     request,
@@ -51,7 +51,7 @@ export async function emailVerificationResponse(request: Request, operation: "se
   });
   if (!limit.ok) {
     const response = respond({
-      message: "Ban thao tac qua nhanh. Vui long thu lai sau.",
+      message: "Bạn thao tác quá nhanh. Vui lòng thử lại sau.",
       retryAfterSec: limit.retryAfterSec,
     }, 429);
     response.headers.set("Retry-After", String(limit.retryAfterSec));
@@ -62,7 +62,7 @@ export async function emailVerificationResponse(request: Request, operation: "se
   try {
     body = await request.json();
   } catch {
-    return respond({ message: "Du lieu khong hop le." }, 400);
+    return respond({ message: "Dữ liệu không hợp lệ." }, 400);
   }
 
   // Both schemas strip extra fields: identity comes only from the session cookie.
@@ -70,7 +70,7 @@ export async function emailVerificationResponse(request: Request, operation: "se
     ? sendEmailVerificationSchema.safeParse(body)
     : verifyEmailSchema.safeParse(body);
   if (!parsed.success) {
-    return respond({ message: parsed.error.issues[0]?.message || "Du lieu khong hop le." }, 400);
+    return respond({ message: parsed.error.issues[0]?.message || "Dữ liệu không hợp lệ." }, 400);
   }
 
   const result = "email" in parsed.data

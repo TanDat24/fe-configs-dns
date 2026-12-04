@@ -12,8 +12,8 @@ const tokensSchema = z.object({
   authToken: z.string().min(1), refreshToken: z.string().min(1).nullable().optional(),
   username: z.string().min(1), domain: z.string().min(1),
 });
-const failure: Failure = { ok: false, status: 502, message: "He thong tam thoi gian doan. Vui long thu lai sau." };
-const genericLoginError = "Thong tin dang nhap khong dung";
+const failure: Failure = { ok: false, status: 502, message: "Hệ thống tạm thời gián đoạn. Vui lòng thử lại sau." };
+const genericLoginError = "Thông tin đăng nhập không đúng";
 
 async function execute<T>(endpoint: string, field: string, query: string, variables: Record<string, string>, schema: z.ZodType<T>): Promise<Result<T>> {
   try {
@@ -24,16 +24,23 @@ async function execute<T>(endpoint: string, field: string, query: string, variab
     });
     if (!response.ok) {
       if (response.status === 401 || response.status === 403) return { ok: false, status: 401, message: genericLoginError };
-      if (response.status === 429) return { ok: false, status: 429, message: "Ban thao tac qua nhanh. Vui long thu lai sau." };
+      if (response.status === 429) return { ok: false, status: 429, message: "Bạn thao tác quá nhanh. Vui lòng thử lại sau." };
       return failure;
     }
     const json = await parseWpJson<WpGraphqlResponse<Record<string, unknown>>>(response);
     if (!json || typeof json !== "object") return failure;
     if (json.errors?.length) {
       const message = json.errors[0]?.message;
-      if (message === genericLoginError) return { ok: false, status: 401, message: genericLoginError };
-      if (message === "Ban thao tac qua nhanh, vui long thu lai sau") return { ok: false, status: 429, message };
-      if (message === "Vui long thu lai sau") return { ok: false, status: 409, message };
+      const expectedErrors = [
+        { message: genericLoginError, status: 401 },
+        { message: "Bạn thao tác quá nhanh, vui lòng thử lại sau", status: 429 },
+        { message: "Vui lòng thử lại sau", status: 409 },
+      ];
+      const normalize = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D");
+      const expected = typeof message === "string"
+        ? expectedErrors.find((error) => normalize(error.message) === normalize(message))
+        : undefined;
+      if (expected) return { ok: false, ...expected };
       return failure;
     }
     const parsed = schema.safeParse(json.data?.[field]);

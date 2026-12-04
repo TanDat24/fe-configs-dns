@@ -90,17 +90,17 @@ export async function wpRegisterUser(
     const json = await parseJson<RegisterResponse>(res);
 
     if (json.errors?.length) {
-      return { ok: false, status: 400, message: json.errors[0]?.message ?? "Dang ky that bai." };
+      return { ok: false, status: 400, message: json.errors[0]?.message ?? "Đăng ký thất bại." };
     }
 
     const message = json.data?.registerDnsUser?.message;
     if (!message) {
-      return { ok: false, status: 500, message: "Dang ky that bai." };
+      return { ok: false, status: 500, message: "Đăng ký thất bại." };
     }
 
     return { ok: true, message };
   } catch {
-    return { ok: false, status: 502, message: "Khong ket noi duoc may chu WordPress." };
+    return { ok: false, status: 502, message: "Không kết nối được máy chủ WordPress." };
   }
 }
 
@@ -122,17 +122,17 @@ export async function wpLoginWithGoogle(
     const json = await parseJson<GoogleLoginResponse>(res);
 
     if (json.errors?.length) {
-      return { ok: false, status: 401, message: json.errors[0]?.message ?? "Dang nhap Google that bai." };
+      return { ok: false, status: 401, message: json.errors[0]?.message ?? "Đăng nhập Google thất bại." };
     }
 
     const authToken = json.data?.loginWithGoogle?.authToken;
     if (!authToken) {
-      return { ok: false, status: 401, message: "Khong nhan duoc token tu may chu." };
+      return { ok: false, status: 401, message: "Không nhận được token từ máy chủ." };
     }
 
     return { ok: true, authToken, refreshToken: json.data?.loginWithGoogle?.refreshToken ?? null };
   } catch {
-    return { ok: false, status: 502, message: "Khong ket noi duoc may chu WordPress." };
+    return { ok: false, status: 502, message: "Không kết nối được máy chủ WordPress." };
   }
 }
 
@@ -158,17 +158,17 @@ export async function wpLoginWithZalo(
     const json = await parseJson<ZaloLoginResponse>(res);
 
     if (json.errors?.length) {
-      return { ok: false, status: 401, message: json.errors[0]?.message ?? "Dang nhap Zalo that bai." };
+      return { ok: false, status: 401, message: json.errors[0]?.message ?? "Đăng nhập Zalo thất bại." };
     }
 
     const authToken = json.data?.loginWithZalo?.authToken;
     if (!authToken) {
-      return { ok: false, status: 401, message: "Khong nhan duoc token tu may chu." };
+      return { ok: false, status: 401, message: "Không nhận được token từ máy chủ." };
     }
 
     return { ok: true, authToken, refreshToken: json.data?.loginWithZalo?.refreshToken ?? null };
   } catch {
-    return { ok: false, status: 502, message: "Khong ket noi duoc may chu WordPress." };
+    return { ok: false, status: 502, message: "Không kết nối được máy chủ WordPress." };
   }
 }
 
@@ -193,10 +193,10 @@ export async function wpSocialAccountExists(
 
     const json = await parseJson<SocialExistsResponse>(res);
     if (json.errors?.length) {
-      return { ok: false, status: 400, message: json.errors[0]?.message ?? "Khong the kiem tra tai khoan." };
+      return { ok: false, status: 400, message: json.errors[0]?.message ?? "Không thể kiểm tra tài khoản." };
     }
     return { ok: true, exists: json.data?.socialAccountExists?.exists === true };
   } catch {
-    return { ok: false, status: 502, message: "Khong ket noi duoc may chu WordPress." };
+    return { ok: false, status: 502, message: "Không kết nối được máy chủ WordPress." };
   }
 }

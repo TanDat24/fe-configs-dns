@@ -177,7 +177,7 @@ export async function uploadMyCccd(frontFile: File, backFile: File): Promise<Upl
       "message" in data &&
       typeof (data as { message?: unknown }).message === "string"
         ? ((data as { message: string }).message as string)
-        : "Tai CCCD that bai.";
+        : "Tải CCCD thất bại.";
     throw new ApiError(message, res.status, data);
   }
 

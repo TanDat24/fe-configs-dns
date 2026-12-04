@@ -45,7 +45,7 @@ export async function wpGraphqlLogin(
     });
 
     if (json.errors?.length) {
-      const msg = json.errors.map((e) => e.message).join(" ") || "Dang nhap that bai.";
+      const msg = json.errors.map((e) => e.message).join(" ") || "Đăng nhập thất bại.";
       return { ok: false, status: 401, message: msg };
     }
 
@@ -54,7 +54,7 @@ export async function wpGraphqlLogin(
       return {
         ok: false,
         status: 401,
-        message: "Dang nhap that bai. Khong nhan duoc authToken.",
+        message: "Đăng nhập thất bại. Không nhận được authToken.",
       };
     }
 
@@ -64,7 +64,7 @@ export async function wpGraphqlLogin(
     return {
       ok: false,
       status: 502,
-      message: "Khong ket noi duoc toi may chu WordPress.",
+      message: "Không kết nối được tới máy chủ WordPress.",
     };
   }
 }
@@ -74,7 +74,7 @@ export async function wpGraphqlRefreshAuthToken(
   refreshToken: string,
 ): Promise<{ ok: true; authToken: string } | { ok: false; status: number; message: string }> {
   if (refreshToken.trim() === "") {
-    return { ok: false, status: 401, message: "Thieu refresh token." };
+    return { ok: false, status: 401, message: "Thiếu refresh token." };
   }
 
   try {
@@ -84,13 +84,13 @@ export async function wpGraphqlRefreshAuthToken(
     });
 
     if (json.errors?.length) {
-      const msg = json.errors.map((e) => e.message).join(" ") || "Refresh token khong hop le.";
+      const msg = json.errors.map((e) => e.message).join(" ") || "Refresh token không hợp lệ.";
       return { ok: false, status: 401, message: msg };
     }
 
     const authToken = json.data?.refreshJwtAuthToken?.authToken;
     if (!authToken) {
-      return { ok: false, status: 401, message: "Khong nhan duoc authToken moi." };
+      return { ok: false, status: 401, message: "Không nhận được authToken mới." };
     }
 
     return { ok: true, authToken };
@@ -98,7 +98,7 @@ export async function wpGraphqlRefreshAuthToken(
     return {
       ok: false,
       status: 502,
-      message: "Khong ket noi duoc toi may chu WordPress.",
+      message: "Không kết nối được tới máy chủ WordPress.",
     };
   }
 }

@@ -76,13 +76,20 @@ describe("email verification Next -> WordPress boundary", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
   it.each([
-    ["Phien dang nhap khong hop le", 401], ["Ma xac thuc khong hop le", 400],
-    ["Ma xac thuc khong hop le hoac da het han. Vui long gui lai ma", 400],
-    ["Ban thao tac qua nhanh, vui long thu lai sau", 429], ["Vui long thu lai sau", 409],
-  ])("honors backend denial %s even with HTTP 200", async (message, status) => {
+    ["Phien dang nhap khong hop le", 401, "Phiên đăng nhập không hợp lệ"],
+    ["Ma xac thuc khong hop le", 400, "Mã xác thực không hợp lệ"],
+    ["Ma xac thuc khong hop le hoac da het han. Vui long gui lai ma", 400, "Mã xác thực không hợp lệ hoặc đã hết hạn. Vui lòng gửi lại mã"],
+    ["Ban thao tac qua nhanh, vui long thu lai sau", 429, "Bạn thao tác quá nhanh, vui lòng thử lại sau"],
+    ["Vui long thu lai sau", 409, "Vui lòng thử lại sau"],
+    ["Phiên đăng nhập không hợp lệ", 401, "Phiên đăng nhập không hợp lệ"],
+    ["Mã xác thực không hợp lệ", 400, "Mã xác thực không hợp lệ"],
+    ["Mã xác thực không hợp lệ hoặc đã hết hạn. Vui lòng gửi lại mã", 400, "Mã xác thực không hợp lệ hoặc đã hết hạn. Vui lòng gửi lại mã"],
+    ["Bạn thao tác quá nhanh, vui lòng thử lại sau", 429, "Bạn thao tác quá nhanh, vui lòng thử lại sau"],
+    ["Vui lòng thử lại sau", 409, "Vui lòng thử lại sau"],
+  ])("honors backend denial %s even with HTTP 200", async (message, status, displayMessage) => {
     upstream({ errors: [{ message }], data: { verifyEmailByCode: { ok: true, email: "owner@example.com" } } });
     const response = await verify(request({ code: "123456" }));
-    expect(response.status).toBe(status); expect(await response.json()).toMatchObject({ message });
+    expect(response.status).toBe(status); expect(await response.json()).toMatchObject({ message: displayMessage });
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
   it.each([

@@ -97,15 +97,15 @@ export function logApiError(
 }
 
 export function sanitizeApiMessage(status: number, fallback: string): string {
-  if (status >= 500) return "He thong tam thoi gian doan. Vui long thu lai sau.";
+  if (status >= 500) return "Hệ thống tạm thời gián đoạn. Vui lòng thử lại sau.";
   if (status === 401) {
     // Khong ghi de thong bao loi cu the tu GraphQL (sai mat khau, ten mien, v.v.).
-    if (fallback && !fallback.toLowerCase().includes("dang nhap that bai")) {
+    if (fallback && !fallback.toLowerCase().includes("đăng nhập thất bại")) {
       return fallback;
     }
-    return "Ban can dang nhap de tiep tuc.";
+    return "Bạn cần đăng nhập để tiếp tục.";
   }
-  if (status === 403) return "Yeu cau bi tu choi.";
+  if (status === 403) return "Yêu cầu bị từ chối.";
   return fallback;
 }
 

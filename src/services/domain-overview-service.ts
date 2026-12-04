@@ -91,7 +91,7 @@ export async function linkDomainToMe(input: { domain: string; force?: boolean })
 }> {
   const result = await linkDomainToCurrentUser(input);
   if (!result.ok) {
-    throw new Error(result.message || "Lien ket ten mien that bai.");
+    throw new Error(result.message || "Liên kết tên miền thất bại.");
   }
   return { domainId: result.domainId, domain: result.domain, slug: result.slug };
 }
@@ -103,7 +103,7 @@ export async function addDomainToMe(input: { domain: string; force?: boolean }):
 }> {
   const result = await addDomainToCurrentUser(input);
   if (!result.ok) {
-    throw new Error(result.message || "Them ten mien that bai.");
+    throw new Error(result.message || "Thêm tên miền thất bại.");
   }
   return { domainId: result.domainId, domain: result.domain, slug: result.slug };
 }

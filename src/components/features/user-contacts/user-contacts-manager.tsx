@@ -296,7 +296,7 @@ function UserContactsPanel({ embedded = false, domainId }: { embedded?: boolean;
     setMessage(null);
     try {
       await saveMutation.mutateAsync(contacts[type]);
-      setMessage(`${CONTACT_TYPE_LABELS[type]} da duoc luu.`);
+      setMessage(`${CONTACT_TYPE_LABELS[type]} đã được lưu.`);
     } catch (err) {
       setMessage(getUserContactsErrorMessage(err));
     }
@@ -315,7 +315,7 @@ function UserContactsPanel({ embedded = false, domainId }: { embedded?: boolean;
     setMessage(null);
     try {
       await deleteMutation.mutateAsync({ id: current.id, contactType: type });
-      setMessage(`${CONTACT_TYPE_LABELS[type]} da duoc xoa.`);
+      setMessage(`${CONTACT_TYPE_LABELS[type]} đã được xóa.`);
     } catch (err) {
       setMessage(getUserContactsErrorMessage(err));
     }

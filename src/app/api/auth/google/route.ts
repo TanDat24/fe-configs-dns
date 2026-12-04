@@ -8,7 +8,7 @@ export async function GET(request: Request) {
   if (!clientId) {
     const requestId = createRequestId();
     return NextResponse.json(
-      { message: "Dang nhap Google chua duoc cau hinh tren may chu.", requestId },
+      { message: "Đăng nhập Google chưa được cấu hình trên máy chủ.", requestId },
       { status: 501 },
     );
   }
@@ -27,7 +27,7 @@ export async function GET(request: Request) {
     if (err instanceof OAuthStateConfigError) {
       const requestId = createRequestId();
       return NextResponse.json(
-        { message: "OAuth chua duoc cau hinh tren may chu (OAUTH_STATE_HMAC_SECRET).", requestId },
+        { message: "OAuth chưa được cấu hình trên máy chủ (OAUTH_STATE_HMAC_SECRET).", requestId },
         { status: 500 },
       );
     }

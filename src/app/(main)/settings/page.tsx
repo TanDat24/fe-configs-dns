@@ -31,7 +31,7 @@ export default function SettingsPage() {
   }, []);
 
   if (loading) {
-    return <main className="w-full py-4 text-sm text-zinc-600">Dang tai...</main>;
+    return <main className="w-full py-4 text-sm text-zinc-600">Đang tải...</main>;
   }
 
   if (!allowed) {
@@ -39,7 +39,7 @@ export default function SettingsPage() {
       <main className="w-full py-4 ">
         <h1 className="text-xl font-semibold text-zinc-900">Settings</h1>
         <p className="mt-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
-          Ban khong co quyen truy cap trang Settings (chi admin).
+          Bạn không có quyền truy cập trang Settings (chi admin).
         </p>
       </main>
     );
@@ -49,7 +49,7 @@ export default function SettingsPage() {
     <main className="w-full py-4 py-8">
       <h1 className="text-xl font-semibold text-zinc-900">Settings (Admin)</h1>
       <p className="mt-1 text-sm text-zinc-600">
-        Cau hinh role/permission, security defaults, domain policies, system settings.
+        Cấu hình role/permission, security defaults, domain policies, system settings.
       </p>
     </main>
   );

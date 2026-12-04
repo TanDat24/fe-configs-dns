@@ -16,7 +16,7 @@ export function ConfirmDialog({
   open,
   title,
   description,
-  confirmLabel = "Xac nhan",
+  confirmLabel = "Xác nhận",
   cancelLabel = "Huy",
   loading = false,
   onConfirm,
@@ -58,7 +58,7 @@ export function ConfirmDialog({
             onClick={onConfirm}
             disabled={loading}
           >
-            {loading ? "Dang xu ly..." : confirmLabel}
+            {loading ? "Đang xử lý..." : confirmLabel}
           </button>
         </div>
       </div>
