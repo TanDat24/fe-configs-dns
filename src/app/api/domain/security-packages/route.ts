@@ -6,13 +6,13 @@ import { wpGetSecurityPackages } from "@/lib/server/wp-domain";
 export async function GET() {
   const endpoint = process.env.WP_GRAPHQL_URL;
   if (!endpoint) {
-    return NextResponse.json({ message: "Thieu WP_GRAPHQL_URL." }, { status: 500 });
+    return NextResponse.json({ message: "Thiếu WP_GRAPHQL_URL." }, { status: 500 });
   }
 
   const cookieStore = await cookies();
   const token = cookieStore.get(WP_AUTH_COOKIE_NAME)?.value;
   if (!token) {
-    return NextResponse.json({ message: "Chua dang nhap." }, { status: 401 });
+    return NextResponse.json({ message: "Chưa đăng nhập." }, { status: 401 });
   }
 
   const result = await wpGetSecurityPackages(endpoint, token);

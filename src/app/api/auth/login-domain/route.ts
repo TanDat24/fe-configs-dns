@@ -16,17 +16,17 @@ export async function POST(request: Request) {
     status, headers: { "Cache-Control": "private, no-store" },
   });
   const endpoint = process.env.WP_GRAPHQL_URL?.trim();
-  if (!endpoint) return respond({ message: "Cau hinh he thong chua day du." }, 500);
-  if (!verifySameOriginCsrf(request)) return respond({ message: "Yeu cau khong hop le." }, 403);
+  if (!endpoint) return respond({ message: "Cấu hình hệ thống chưa đầy đủ." }, 500);
+  if (!verifySameOriginCsrf(request)) return respond({ message: "Yêu cầu không hợp lệ." }, 403);
   const limit = enforceRateLimit({ request, namespace: "auth_login_domain", max: 10, windowMs: 60_000 });
   if (!limit.ok) {
-    const response = respond({ message: "Ban thao tac qua nhanh. Vui long thu lai sau.", retryAfterSec: limit.retryAfterSec }, 429);
+    const response = respond({ message: "Bạn thao tác quá nhanh. Vui lòng thử lại sau.", retryAfterSec: limit.retryAfterSec }, 429);
     response.headers.set("Retry-After", String(limit.retryAfterSec));
     return response;
   }
   let payload: LoginDomainRequestDto;
   try { payload = parseBodyOrThrow(loginDomainSchema, await request.json()); }
-  catch { return respond({ message: "Du lieu dang nhap khong hop le." }, 400); }
+  catch { return respond({ message: "Dữ liệu đăng nhập không hợp lệ." }, 400); }
 
   const cookieStore = await cookies();
   const existingFlow = cookieStore.get(FLOW_COOKIE)?.value;
@@ -40,14 +40,14 @@ export async function POST(request: Request) {
     const body: LoginDomainResponseDto = {
       ok: true, step: "otp", challengeId: result.data.challengeId,
       retryAfterSec: result.data.retryAfterSec, expiresInSec: result.data.expiresInSec,
-      message: "Neu ten mien lien ket voi tai khoan co email da xac minh, ma dang nhap se duoc gui den email do.",
+      message: "Nếu tên miền liên kết với tài khoản có email đã xác minh, mã đăng nhập sẽ được gửi đến email đó.",
     };
     const response = respond(body);
     response.cookies.set(FLOW_COOKIE, flow, { ...wpAuthCookieOptions(300, request), path: FLOW_PATH });
     return response;
   }
   if (payload.action === "verify" && (!existingFlow || !/^[a-f0-9]{64}$/.test(existingFlow))) {
-    return respond({ message: "Phien nhap ma da het han. Vui long gui lai ma." }, 401);
+    return respond({ message: "Phiên nhập mã đã hết hạn. Vui lòng gửi lại mã." }, 401);
   }
   const result = await wpAuthenticateDomain(endpoint, payload.action === "verify"
     ? { ...payload, flow: existingFlow! } : payload);

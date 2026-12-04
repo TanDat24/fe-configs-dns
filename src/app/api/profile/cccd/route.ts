@@ -19,11 +19,11 @@ export async function POST(request: Request) {
   const requestId = createRequestId();
   const endpoint = process.env.WP_GRAPHQL_URL;
   if (!endpoint) {
-    return errorResponse("Cau hinh he thong chua day du.", 500, requestId);
+    return errorResponse("Cấu hình hệ thống chưa đầy đủ.", 500, requestId);
   }
 
   if (!verifySameOriginCsrf(request)) {
-    return errorResponse("Yeu cau khong hop le.", 403, requestId);
+    return errorResponse("Yêu cầu không hợp lệ.", 403, requestId);
   }
 
   const limit = enforceRateLimit({
@@ -35,7 +35,7 @@ export async function POST(request: Request) {
   if (!limit.ok) {
     return NextResponse.json(
       {
-        message: "Ban thao tac qua nhanh. Vui long thu lai sau.",
+        message: "Bạn thao tác quá nhanh. Vui lòng thử lại sau.",
         requestId,
         retryAfterSec: limit.retryAfterSec,
       },
@@ -45,20 +45,20 @@ export async function POST(request: Request) {
 
   const token = (await cookies()).get(WP_AUTH_COOKIE_NAME)?.value;
   if (!token) {
-    return errorResponse("Ban can dang nhap de tiep tuc.", 401, requestId);
+    return errorResponse("Bạn cần đăng nhập để tiếp tục.", 401, requestId);
   }
 
   let form: FormData;
   try {
     form = await request.formData();
   } catch {
-    return errorResponse("Du lieu tai len khong hop le.", 400, requestId);
+    return errorResponse("Dữ liệu tải lên không hợp lệ.", 400, requestId);
   }
 
   const frontFile = form.get("frontFile");
   const backFile = form.get("backFile");
   if (!(frontFile instanceof File) || !(backFile instanceof File)) {
-    return errorResponse("Vui long tai day du mat truoc va mat sau CCCD.", 400, requestId);
+    return errorResponse("Vui lòng tải đầy đủ mặt trước và mặt sau CCCD.", 400, requestId);
   }
 
   const validateFile = (file: File, label: string): string | null => {
@@ -66,9 +66,9 @@ export async function POST(request: Request) {
     if (file.size <= 0 || file.size > MAX_UPLOAD_BYTES) return `${label}: kich thuoc phai nho hon 5MB.`;
     return null;
   };
-  const frontErr = validateFile(frontFile, "Mat truoc");
+  const frontErr = validateFile(frontFile, "Mặt trước");
   if (frontErr) return errorResponse(frontErr, 400, requestId);
-  const backErr = validateFile(backFile, "Mat sau");
+  const backErr = validateFile(backFile, "Mặt sau");
   if (backErr) return errorResponse(backErr, 400, requestId);
 
   const toUploadPayload = async (file: File, side: "front" | "back") => {
@@ -95,7 +95,7 @@ export async function POST(request: Request) {
   }
 
   const responseBody: UploadCccdResponseDto = {
-    message: "Da tai len day du mat truoc va mat sau CCCD.",
+    message: "Đã tải lên đầy đủ mặt trước và mặt sau CCCD.",
     frontImagePath: "/api/profile/cccd-image?side=front",
     backImagePath: "/api/profile/cccd-image?side=back",
   };

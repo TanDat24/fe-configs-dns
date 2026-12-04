@@ -87,11 +87,10 @@ function SocialButton({
       onClick={(e) => {
         if (disabled) e.preventDefault();
       }}
-      className={`flex h-10 items-center justify-center gap-2 rounded-md border text-xs font-medium transition ${
-        brand === "zalo"
-          ? "border-[#0068FF]/20 bg-[#0068FF]/5 text-[#0068FF] hover:bg-[#0068FF]/10"
-          : "border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50"
-      } ${disabled ? "pointer-events-none cursor-not-allowed opacity-50" : "active:scale-[0.98]"}`}
+      className={`flex h-10 items-center justify-center gap-2 rounded-md border text-xs font-medium transition ${brand === "zalo"
+        ? "border-[#0068FF]/20 bg-[#0068FF]/5 text-[#0068FF] hover:bg-[#0068FF]/10"
+        : "border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50"
+        } ${disabled ? "pointer-events-none cursor-not-allowed opacity-50" : "active:scale-[0.98]"}`}
     >
       {icon}
       <span>{label}</span>
@@ -160,9 +159,8 @@ function Field({
           onChange={(e) => onChange(e.target.value)}
           disabled={disabled}
           placeholder={placeholder}
-          className={`h-10 w-full rounded-md border border-zinc-200 bg-white text-sm text-zinc-900 placeholder:text-zinc-400 transition focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/10 disabled:opacity-60 ${
-            isPassword ? "pl-3 pr-10" : "px-3"
-          }`}
+          className={`h-10 w-full rounded-md border border-zinc-200 bg-white text-sm text-zinc-900 placeholder:text-zinc-400 transition focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/10 disabled:opacity-60 ${isPassword ? "pl-3 pr-10" : "px-3"
+            }`}
         />
         {isPassword && <EyeToggle show={showPw} onToggle={() => setShowPw((v) => !v)} />}
       </div>
@@ -181,7 +179,7 @@ function LoginModeToggle({
 }) {
   const modes: Array<{ id: LoginMode; label: string }> = [
     { id: "domain", label: "Tên miền" },
-    { id: "account", label: "Tài khoản" },
+    // { id: "account", label: "Tài khoản" },
   ];
   return (
     <div className="flex gap-1 rounded-md bg-zinc-100 p-1">
@@ -191,11 +189,10 @@ function LoginModeToggle({
           type="button"
           disabled={disabled}
           onClick={() => onChange(m.id)}
-          className={`flex-1 rounded py-1.5 text-xs font-medium transition ${
-            mode === m.id
-              ? "bg-orange-500 text-white shadow-sm"
-              : "text-zinc-500 hover:text-zinc-700"
-          } disabled:opacity-60`}
+          className={`flex-1 rounded py-1.5 text-xs font-medium transition ${mode === m.id
+            ? "bg-orange-500 text-white shadow-sm"
+            : "text-zinc-500 hover:text-zinc-700"
+            } disabled:opacity-60`}
         >
           {m.label}
         </button>
@@ -498,7 +495,7 @@ function LogoutPageViewInner() {
           )}
 
           {tab === "login" ? (
-            <LoginForm nextPath={nextPath} onSuccess={() => {}} />
+            <LoginForm nextPath={nextPath} onSuccess={() => { }} />
           ) : (
             <RegisterForm
               nextPath={nextPath}
@@ -547,17 +544,15 @@ function LogoutPageViewInner() {
 
           <div className="grid grid-cols-2 gap-2">
             <SocialButton
-              href={`/api/auth/google?next=${encodeURIComponent(nextPath)}${
-                needsGoogleConsent && allowSaveThirdPartyInfo ? "&consent=1" : ""
-              }`}
+              href={`/api/auth/google?next=${encodeURIComponent(nextPath)}${needsGoogleConsent && allowSaveThirdPartyInfo ? "&consent=1" : ""
+                }`}
               icon={<GoogleIcon />}
               label="Google"
               disabled={needsGoogleConsent && !allowSaveThirdPartyInfo}
             />
             <SocialButton
-              href={`/api/auth/zalo?next=${encodeURIComponent(nextPath)}${
-                needsZaloConsent && allowSaveThirdPartyInfo ? "&consent=1" : ""
-              }`}
+              href={`/api/auth/zalo?next=${encodeURIComponent(nextPath)}${needsZaloConsent && allowSaveThirdPartyInfo ? "&consent=1" : ""
+                }`}
               icon={<ZaloIcon />}
               label="Zalo"
               brand="zalo"

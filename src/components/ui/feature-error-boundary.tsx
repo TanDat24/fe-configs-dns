@@ -26,8 +26,8 @@ export class FeatureErrorBoundary extends Component<Props, State> {
     if (this.state.hasError) {
       return (
         <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-6 text-sm text-red-800">
-          <p className="font-semibold">Khong tai duoc {this.props.featureName}.</p>
-          <p className="mt-2 text-red-700">Vui long tai lai trang hoac thu lai sau.</p>
+          <p className="font-semibold">Không tải được {this.props.featureName}.</p>
+          <p className="mt-2 text-red-700">Vui lòng tải lại trang hoặc thử lại sau.</p>
           <button
             type="button"
             className="mt-4 rounded-lg border border-red-300 bg-white px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-100"

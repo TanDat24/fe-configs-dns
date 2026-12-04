@@ -38,18 +38,22 @@ const statusSchema = z.object({
 });
 
 // Only known user-facing errors cross this boundary; never expose arbitrary WP output.
-const EXPECTED_ERRORS: Record<string, number> = {
-  "Phien dang nhap khong hop le": 401,
-  "Vui long su dung email hien tai hop le cua tai khoan": 400,
-  "Ban thao tac qua nhanh, vui long thu lai sau": 429,
-  "Vui long thu lai sau": 409,
-  "Ma xac thuc khong hop le": 400,
-  "Ma xac thuc khong hop le hoac da het han. Vui long gui lai ma": 400,
-};
+const EXPECTED_ERRORS = [
+  { message: "Phiên đăng nhập không hợp lệ", status: 401 },
+  { message: "Vui lòng sử dụng email hiện tại hợp lệ của tài khoản", status: 400 },
+  { message: "Bạn thao tác quá nhanh, vui lòng thử lại sau", status: 429 },
+  { message: "Vui lòng thử lại sau", status: 409 },
+  { message: "Mã xác thực không hợp lệ", status: 400 },
+  { message: "Mã xác thực không hợp lệ hoặc đã hết hạn. Vui lòng gửi lại mã", status: 400 },
+];
+
+function normalizeErrorMessage(message: string): string {
+  return message.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D");
+}
 const UPSTREAM_FAILURE: Failure = {
   ok: false,
   status: 502,
-  message: "Khong the hoan tat xac minh email. Vui long thu lai sau.",
+  message: "Không thể hoàn tất xác minh email. Vui lòng thử lại sau.",
 };
 
 async function executeRequest(
@@ -71,7 +75,7 @@ async function executeRequest(
     });
     if (!response.ok) {
       if (response.status === 401 || response.status === 403) {
-        return { ok: false, status: response.status, message: "Phien dang nhap khong hop le." };
+        return { ok: false, status: response.status, message: "Phiên đăng nhập không hợp lệ." };
       }
       return UPSTREAM_FAILURE;
     }
@@ -79,8 +83,10 @@ async function executeRequest(
     if (!json || typeof json !== "object") return UPSTREAM_FAILURE;
     if (json.errors?.length) {
       const message = json.errors[0]?.message;
-      const status = typeof message === "string" ? EXPECTED_ERRORS[message] : undefined;
-      return status ? { ok: false, status, message } : UPSTREAM_FAILURE;
+      const expected = typeof message === "string"
+        ? EXPECTED_ERRORS.find((error) => normalizeErrorMessage(error.message) === normalizeErrorMessage(message))
+        : undefined;
+      return expected ? { ok: false, ...expected } : UPSTREAM_FAILURE;
     }
     const payload = json.data?.[field];
     if (!payload || typeof payload !== "object" || Array.isArray(payload)) return UPSTREAM_FAILURE;
@@ -98,7 +104,7 @@ export async function wpSendEmailVerificationCode(
 ): Promise<Result<SendEmailVerificationResponseDto>> {
   const result = await executeRequest(endpoint, token, "sendCodeVerifyEmail", SEND_MUTATION, { email: input.email });
   if (!result.ok) return result;
-  return { ok: true, data: { ok: true, message: "Da gui ma xac thuc den email hien tai." } };
+  return { ok: true, data: { ok: true, message: "Đã gửi mã xác thực đến email hiện tại." } };
 }
 
 export async function wpVerifyEmailCode(
@@ -111,7 +117,7 @@ export async function wpVerifyEmailCode(
   if (typeof result.data.email !== "string" || !/^\S+@\S+\.\S+$/.test(result.data.email)) return UPSTREAM_FAILURE;
   return {
     ok: true,
-    data: { ok: true, message: "Email xac thuc thanh cong.", email: result.data.email },
+    data: { ok: true, message: "Email xác thực thành công.", email: result.data.email },
   };
 }
 

@@ -103,8 +103,9 @@ describe("domain OTP login boundary", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
   it.each([
-    ["Thong tin dang nhap khong dung", 401],
+    ["Thông tin đăng nhập không đúng", 401], ["Thong tin dang nhap khong dung", 401],
     ["Ban thao tac qua nhanh, vui long thu lai sau", 429], ["Vui long thu lai sau", 409],
+    ["Bạn thao tác quá nhanh, vui lòng thử lại sau", 429], ["Vui lòng thử lại sau", 409],
     ["private SQL or email details", 502],
   ])("denies backend errors even when HTTP is 200 (%s)", async (message, status) => {
     readyToVerify(); upstream({ errors: [{ message }], data: { verifyDomainLoginOtp: tokens } });

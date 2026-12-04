@@ -16,11 +16,11 @@ export async function POST(request: Request) {
   const requestId = createRequestId();
   const endpoint = process.env.WP_GRAPHQL_URL;
   if (!endpoint) {
-    return errorResponse("Cau hinh he thong chua day du.", 500, requestId);
+    return errorResponse("Cấu hình hệ thống chưa đầy đủ.", 500, requestId);
   }
 
   if (!verifySameOriginCsrf(request)) {
-    return errorResponse("Yeu cau khong hop le.", 403, requestId);
+    return errorResponse("Yêu cầu không hợp lệ.", 403, requestId);
   }
 
   const limit = enforceRateLimit({
@@ -31,7 +31,7 @@ export async function POST(request: Request) {
   });
   if (!limit.ok) {
     return NextResponse.json(
-      { message: "Ban thao tac qua nhanh. Vui long thu lai sau.", requestId, retryAfterSec: limit.retryAfterSec },
+      { message: "Bạn thao tác quá nhanh. Vui lòng thử lại sau.", requestId, retryAfterSec: limit.retryAfterSec },
       { status: 429 },
     );
   }
@@ -40,14 +40,14 @@ export async function POST(request: Request) {
   try {
     body = await request.json();
   } catch {
-    return errorResponse("Du lieu khong hop le.", 400, requestId);
+    return errorResponse("Dữ liệu không hợp lệ.", 400, requestId);
   }
 
   let payload: RegisterRequestDto;
   try {
     payload = parseBodyOrThrow(registerSchema, body);
   } catch (err) {
-    return errorResponse(err instanceof Error ? err.message : "Du lieu khong hop le.", 400, requestId);
+    return errorResponse(err instanceof Error ? err.message : "Dữ liệu không hợp lệ.", 400, requestId);
   }
 
   const result = await wpRegisterUser(endpoint, payload.username, payload.email, payload.password);

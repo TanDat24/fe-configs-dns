@@ -11,17 +11,17 @@ export async function GET(request: Request) {
   const requestId = createRequestId();
   const endpoint = process.env.WP_GRAPHQL_URL;
   if (!endpoint) {
-    return errorResponse("Cau hinh he thong chua day du.", 500, requestId);
+    return errorResponse("Cấu hình hệ thống chưa đầy đủ.", 500, requestId);
   }
 
   const token = (await cookies()).get(WP_AUTH_COOKIE_NAME)?.value;
   if (!token) {
-    return errorResponse("Ban can dang nhap de tiep tuc.", 401, requestId);
+    return errorResponse("Bạn cần đăng nhập để tiếp tục.", 401, requestId);
   }
 
   const side = new URL(request.url).searchParams.get("side");
   if (side !== "front" && side !== "back") {
-    return errorResponse("Tham so khong hop le.", 400, requestId);
+    return errorResponse("Tham số không hợp lệ.", 400, requestId);
   }
 
   const wpBase = endpoint.replace(/\/graphql\/?$/i, "");
@@ -34,11 +34,11 @@ export async function GET(request: Request) {
       cache: "no-store",
     });
   } catch {
-    return errorResponse("Khong tai duoc anh CCCD.", 502, requestId);
+    return errorResponse("Không tải được ảnh CCCD.", 502, requestId);
   }
 
   if (!upstream.ok) {
-    return errorResponse("Khong tai duoc anh CCCD.", upstream.status, requestId);
+    return errorResponse("Không tải được ảnh CCCD.", upstream.status, requestId);
   }
 
   const bytes = await upstream.arrayBuffer();

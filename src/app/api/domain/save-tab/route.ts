@@ -42,36 +42,36 @@ export async function POST(request: Request) {
   const requestId = createRequestId();
   const endpoint = process.env.WP_GRAPHQL_URL;
   if (!endpoint) {
-    return errorResponse("Cau hinh he thong chua day du.", 500, requestId);
+    return errorResponse("Cấu hình hệ thống chưa đầy đủ.", 500, requestId);
   }
 
   if (!verifySameOriginCsrf(request)) {
-    return errorResponse("Yeu cau khong hop le.", 403, requestId);
+    return errorResponse("Yêu cầu không hợp lệ.", 403, requestId);
   }
 
   const cookieStore = await cookies();
   const token = cookieStore.get(WP_AUTH_COOKIE_NAME)?.value;
   if (!token) {
-    return errorResponse("Ban can dang nhap de tiep tuc.", 401, requestId);
+    return errorResponse("Bạn cần đăng nhập để tiếp tục.", 401, requestId);
   }
 
   let body: unknown;
   try {
     body = await request.json();
   } catch {
-    return errorResponse("Du lieu khong hop le.", 400, requestId);
+    return errorResponse("Dữ liệu không hợp lệ.", 400, requestId);
   }
 
   let payloadDto: SaveDomainTabRequestDto;
   try {
     payloadDto = parseBodyOrThrow(saveDomainTabSchema, body);
   } catch (err) {
-    return errorResponse(err instanceof Error ? err.message : "Tham so khong hop le.", 400, requestId);
+    return errorResponse(err instanceof Error ? err.message : "Tham số không hợp lệ.", 400, requestId);
   }
 
   const field = payloadDto.field as DomainJsonField | DomainOverviewField;
   if (!ALLOWED_FIELDS.includes(field)) {
-    return errorResponse("Tham so khong hop le.", 400, requestId);
+    return errorResponse("Tham số không hợp lệ.", 400, requestId);
   }
 
   const JSON_FIELDS: string[] = [
@@ -101,7 +101,7 @@ export async function POST(request: Request) {
 
   if (!result.ok) {
     logApiError(requestId, "/api/domain/save-tab", result.message, { status: result.status, field });
-    const message = result.status === 400 ? result.message : sanitizeApiMessage(result.status, "Khong the luu du lieu.");
+    const message = result.status === 400 ? result.message : sanitizeApiMessage(result.status, "Không thể lưu dữ liệu.");
     return NextResponse.json({ message, requestId, ...(result.historyWarning ? { historyWarning: result.historyWarning } : {}) }, { status: result.status });
   }
 

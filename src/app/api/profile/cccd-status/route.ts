@@ -8,12 +8,12 @@ export async function GET() {
   const requestId = createRequestId();
   const endpoint = process.env.WP_GRAPHQL_URL;
   if (!endpoint) {
-    return errorResponse("Cau hinh he thong chua day du.", 500, requestId);
+    return errorResponse("Cấu hình hệ thống chưa đầy đủ.", 500, requestId);
   }
 
   const token = (await cookies()).get(WP_AUTH_COOKIE_NAME)?.value;
   if (!token) {
-    return errorResponse("Ban can dang nhap de tiep tuc.", 401, requestId);
+    return errorResponse("Bạn cần đăng nhập để tiếp tục.", 401, requestId);
   }
 
   const result = await wpGetMyCccdReviewStatus(endpoint, token);

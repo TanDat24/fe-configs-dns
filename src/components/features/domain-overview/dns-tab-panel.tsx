@@ -11,7 +11,6 @@ import type {
   DnsTemplate,
   DomainConfig,
   DomainJsonField,
-  EmailForwardRow,
 } from "@/lib/domain-types";
 
 const TEAL_TITLE = "text-teal-600";
@@ -22,10 +21,8 @@ const SIDEBAR_ITEMS = [
   "Email chuyển tiếp",
 ] as const;
 
-const DEFAULT_NAME_SERVERS = ["nsbak.pavietnam.net", "ns1.pavietnam.vn", "ns2.pavietnam.vn"];
 const DEFAULT_RECORD: DnsRecord = { host: "", type: "A", value: "", ttl: "300", priority: "" };
 const DEFAULT_CHILD: ChildDnsRow = { name: "", ipv4: "", ipv6: "" };
-const DEFAULT_FORWARD: EmailForwardRow = { source: "", target: "" };
 
 const SAMPLE_CSV_RECORDS: DnsRecord[] = [
   { host: "@", type: "A", value: "103.57.221.79", ttl: "300", priority: "" },
@@ -58,9 +55,6 @@ function initNameServers(data: DomainConfig | null): string[] {
 }
 function initChildren(data: DomainConfig | null): ChildDnsRow[] {
   return data?.child_dns_json?.length ? data.child_dns_json : [{ ...DEFAULT_CHILD }];
-}
-function initForwards(data: DomainConfig | null): EmailForwardRow[] {
-  return data?.email_forwards_json?.length ? data.email_forwards_json : [{ ...DEFAULT_FORWARD }];
 }
 
 function toCsv(rows: DnsRecord[]): string {
@@ -140,7 +134,6 @@ export function DnsTabPanel({ data, templates, onSaveTab, savingField }: DnsTabP
   const [records, setRecords] = useState<DnsRecord[]>(() => initRecords(data));
   const [nameServers, setNameServers] = useState<string[]>(() => initNameServers(data));
   const [children, setChildren] = useState<ChildDnsRow[]>(() => initChildren(data));
-  const [forwards, setForwards] = useState<EmailForwardRow[]>(() => initForwards(data));
   const [search, setSearch] = useState("");
   const [notice, setNotice] = useState<{ type: "ok" | "error"; text: string } | null>(null);
   const [templateId, setTemplateId] = useState<number>(templates[0]?.id ?? 0);
@@ -166,6 +159,11 @@ export function DnsTabPanel({ data, templates, onSaveTab, savingField }: DnsTabP
     } finally {
       if (field === "dns_records_json") setHistoryVersion(v => v + 1);
     }
+  }
+
+  function addRecord() {
+    setRecords((prev) => [{ ...DEFAULT_RECORD }, ...prev]);
+    setSearch("");
   }
 
   const filteredRecords = useMemo(() => {
@@ -320,7 +318,7 @@ export function DnsTabPanel({ data, templates, onSaveTab, savingField }: DnsTabP
                 <button
                   type="button"
                   className="rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm cursor-pointer"
-                  onClick={() => setRecords((prev) => [...prev, { ...DEFAULT_RECORD }])}
+                  onClick={addRecord}
                 >
                   Thêm bản ghi
                 </button>
@@ -452,7 +450,7 @@ export function DnsTabPanel({ data, templates, onSaveTab, savingField }: DnsTabP
               </table>
             </div>
             <div className="flex flex-wrap justify-end gap-2">
-              <button type="button" className="rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm cursor-pointer" onClick={() => setRecords((prev) => [...prev, { ...DEFAULT_RECORD }])}>Thêm bản ghi</button>
+              <button type="button" className="rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm cursor-pointer" onClick={addRecord}>Thêm bản ghi</button>
               <button type="button" disabled={savingField === "dns_records_json"} onClick={async () => {
                 const errors = validateDnsRecords(records);
                 if (errors.length) { showNotice("error", errors[0]); return; }
@@ -476,7 +474,6 @@ export function DnsTabPanel({ data, templates, onSaveTab, savingField }: DnsTabP
             </div>
             <div className="flex flex-wrap gap-2">
               <button type="button" className="rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm cursor-pointer" onClick={() => setNameServers((p) => [...p, ""])}>Thêm</button>
-              <button type="button" className="rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm cursor-pointer" onClick={() => { setNameServers([...DEFAULT_NAME_SERVERS]); showNotice("ok", "Đã áp dụng name server mặc định."); }}>Sử dụng name server mặc định</button>
               <button type="button" disabled={savingField === "name_servers_json"} onClick={async () => {
                 const cleaned = nameServers.map((ns) => ns.trim());
                 if (cleaned.some((ns) => !ns)) {
@@ -521,28 +518,10 @@ export function DnsTabPanel({ data, templates, onSaveTab, savingField }: DnsTabP
         {activeSidebar === 3 ? (
           <div className="space-y-4 py-5 pr-0 lg:pr-2">
             <h2 className="text-lg font-semibold text-sky-600">Email chuyển tiếp</h2>
-            <p className="text-sm text-zinc-600">Chuyển tiếp email từ tên miền của bạn đến địa chỉ email khác. Tối đa 10 email chuyển tiếp.</p>
-            {forwards.map((row, i) => (
-              <div key={i} className="grid gap-2 rounded-md border border-zinc-200 p-3 sm:grid-cols-2">
-                <input className={inputCellClass} placeholder="Email nguồn (VD: info)" value={row.source} onChange={(e) => { const next = [...forwards]; next[i] = { ...next[i], source: e.target.value }; setForwards(next); }} />
-                <div className="flex gap-2"><input className={inputCellClass} placeholder="Email đích (VD: admin@gmail.com)" value={row.target} onChange={(e) => { const next = [...forwards]; next[i] = { ...next[i], target: e.target.value }; setForwards(next); }} /><button type="button" className="rounded-md border border-zinc-300 px-3 text-sm text-red-600 hover:bg-red-50 cursor-pointer" onClick={() => setForwards((prev) => prev.filter((_, idx) => idx !== i))}>Xoá</button></div>
-              </div>
-            ))}
-            <div className="flex flex-wrap gap-2">
-              <button type="button" disabled={forwards.length >= 10} className="rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer" onClick={() => setForwards((p) => [...p, { ...DEFAULT_FORWARD }])}>Thêm</button>
-              <button type="button" disabled={savingField === "email_forwards_json"} onClick={async () => {
-                const normalized = forwards.map((f) => ({ source: f.source.trim(), target: f.target.trim() }));
-                const errors: string[] = [];
-                normalized.forEach((row, i) => {
-                  if (!row.source && !row.target) return;
-                  if (!row.source) errors.push(`Email chuyển tiếp ${i + 1}: Email nguồn không được để trống`);
-                  if (!row.target) errors.push(`Email chuyển tiếp ${i + 1}: Email đích không được để trống`);
-                });
-                if (errors.length) { showNotice("error", errors[0]); return; }
-                const filtered = normalized.filter((f) => f.source || f.target);
-                try { await saveWithHistory("email_forwards_json", filtered); showNotice("ok", "Đã lưu cấu hình email chuyển tiếp."); } catch (err) { showNotice("error", err instanceof Error ? err.message : "Không lưu được email chuyển tiếp."); }
-              }} className="rounded-md bg-zinc-800 px-4 py-2 text-sm font-medium text-white disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer">{savingField === "email_forwards_json" ? "Đang lưu..." : "Lưu cấu hình"}</button>
-            </div>
+            <p className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">Chưa tích hợp dịch vụ chuyển tiếp email. Các cấu hình cũ bên dưới chỉ được lưu trong hệ thống, chưa xác nhận email được chuyển tiếp.</p>
+            {(data?.email_forwards_json ?? []).length ? (
+              <ul className="space-y-2 text-sm">{data?.email_forwards_json.map((row, i) => <li key={i}>{row.source} → {row.target}</li>)}</ul>
+            ) : <p className="text-sm text-zinc-500">Chưa có cấu hình local đã lưu.</p>}
           </div>
         ) : null}
       </div>

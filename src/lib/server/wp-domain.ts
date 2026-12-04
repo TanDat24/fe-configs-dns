@@ -96,7 +96,7 @@ export async function wpGetDomainsList(endpoint: string, authToken: string): Pro
     if (json.errors?.length) return { ok: false, status: 400, message: json.errors.map((e) => e.message).join(" ") };
     return { ok: true, items: json.data?.dnsDomainsList ?? [] };
   } catch {
-    return { ok: false, status: 502, message: "Loi goi WordPress GraphQL." };
+    return { ok: false, status: 502, message: "Lỗi gọi WordPress GraphQL." };
   }
 }
 
@@ -106,7 +106,7 @@ export async function wpGetDomainBySlug(endpoint: string, authToken: string, slu
     if (json.errors?.length) return { ok: false, status: 400, message: json.errors.map((e) => e.message).join(" ") };
     return { ok: true, domain: json.data?.dnsDomainBySlug ?? null };
   } catch {
-    return { ok: false, status: 502, message: "Loi goi WordPress GraphQL." };
+    return { ok: false, status: 502, message: "Lỗi gọi WordPress GraphQL." };
   }
 }
 
@@ -116,7 +116,7 @@ export async function wpGetDnsTemplates(endpoint: string, authToken: string): Pr
     if (json.errors?.length) return { ok: false, status: 400, message: json.errors.map((e) => e.message).join(" ") };
     return { ok: true, items: json.data?.dnsTemplatesList ?? [] };
   } catch {
-    return { ok: false, status: 502, message: "Loi goi WordPress GraphQL." };
+    return { ok: false, status: 502, message: "Lỗi gọi WordPress GraphQL." };
   }
 }
 
@@ -126,7 +126,7 @@ export async function wpGetSecurityPackages(endpoint: string, authToken: string)
     if (json.errors?.length) return { ok: false, status: 400, message: json.errors.map((e) => e.message).join(" ") };
     return { ok: true, items: json.data?.securityPackagesList ?? [] };
   } catch {
-    return { ok: false, status: 502, message: "Loi goi WordPress GraphQL." };
+    return { ok: false, status: 502, message: "Lỗi gọi WordPress GraphQL." };
   }
 }
 
@@ -135,10 +135,10 @@ export async function wpSaveDomainJsonTab(endpoint: string, authToken: string, i
     const json = await wpGraphql<SaveResponse>(endpoint, authToken, SAVE_JSON_TAB_MUTATION, input);
     if (json.errors?.length) return { ok: false, status: 400, message: json.errors.map((e) => e.message).join(" ") };
     const result = json.data?.saveDnsDomainJsonTab;
-    if (!result?.ok) return { ok: false, status: 400, message: result?.message ?? "Luu that bai.", historyWarning: result?.historyWarning ?? undefined };
-    return { ok: true, message: result.message ?? "Da luu.", historyWarning: result.historyWarning ?? undefined };
+    if (!result?.ok) return { ok: false, status: 400, message: result?.message ?? "Lưu thất bại.", historyWarning: result?.historyWarning ?? undefined };
+    return { ok: true, message: result.message ?? "Đã lưu.", historyWarning: result.historyWarning ?? undefined };
   } catch {
-    return { ok: false, status: 502, message: "Loi goi WordPress GraphQL." };
+    return { ok: false, status: 502, message: "Lỗi gọi WordPress GraphQL." };
   }
 }
 
@@ -152,18 +152,18 @@ export async function wpLinkDomainToCurrentUser(
     if (json.errors?.length) return { ok: false, status: 400, message: json.errors.map((e) => e.message).join(" ") };
     const payload = json.data?.linkDomainToCurrentUser;
     if (!payload?.ok) {
-      return { ok: false, status: 400, code: payload?.code ?? "UNKNOWN", message: payload?.message ?? "Lien ket that bai." };
+      return { ok: false, status: 400, code: payload?.code ?? "UNKNOWN", message: payload?.message ?? "Liên kết thất bại." };
     }
     return {
       ok: true,
       code: payload.code ?? "OK",
-      message: payload.message ?? "Da lien ket.",
+      message: payload.message ?? "Đã liên kết.",
       domainId: payload.domainId ?? 0,
       domain: payload.domain ?? input.domain,
       slug: payload.slug ?? "",
     };
   } catch {
-    return { ok: false, status: 502, message: "Loi goi WordPress GraphQL." };
+    return { ok: false, status: 502, message: "Lỗi gọi WordPress GraphQL." };
   }
 }
 
@@ -177,17 +177,17 @@ export async function wpAddDomainToCurrentUser(
     if (json.errors?.length) return { ok: false, status: 400, message: json.errors.map((e) => e.message).join(" ") };
     const payload = json.data?.addDomainToCurrentUser;
     if (!payload?.ok) {
-      return { ok: false, status: 400, code: payload?.code ?? "UNKNOWN", message: payload?.message ?? "Them ten mien that bai." };
+      return { ok: false, status: 400, code: payload?.code ?? "UNKNOWN", message: payload?.message ?? "Thêm tên miền thất bại." };
     }
     return {
       ok: true,
       code: payload.code ?? "OK",
-      message: payload.message ?? "Da them ten mien.",
+      message: payload.message ?? "Đã thêm tên miền.",
       domainId: payload.domainId ?? 0,
       domain: payload.domain ?? input.domain,
       slug: payload.slug ?? "",
     };
   } catch {
-    return { ok: false, status: 502, message: "Loi goi WordPress GraphQL." };
+    return { ok: false, status: 502, message: "Lỗi gọi WordPress GraphQL." };
   }
 }

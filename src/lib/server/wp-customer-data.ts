@@ -380,7 +380,7 @@ export async function wpGetProvincesV2(
     const payload = json.data?.dnsProvincesV2;
     return { ok: true, total: payload?.total ?? 0, nodes: payload?.nodes ?? [] };
   } catch {
-    return { ok: false, status: 502, message: "Loi goi WordPress GraphQL." };
+    return { ok: false, status: 502, message: "Lỗi gọi WordPress GraphQL." };
   }
 }
 
@@ -395,7 +395,7 @@ export async function wpGetMyUserInfoV2(
     }
     return { ok: true, item: json.data?.dnsMyUserInfoV2 ?? null };
   } catch {
-    return { ok: false, status: 502, message: "Loi goi WordPress GraphQL." };
+    return { ok: false, status: 502, message: "Lỗi gọi WordPress GraphQL." };
   }
 }
 
@@ -415,12 +415,12 @@ export async function wpUpsertMyUserInfoV2(
         ok: false,
         status: 400,
         code: payload?.code ?? "UNKNOWN",
-        message: payload?.message ?? "Luu that bai.",
+        message: payload?.message ?? "Lưu thất bại.",
       };
     }
-    return { ok: true, code: payload.code ?? "OK", message: payload.message ?? "Da luu." };
+    return { ok: true, code: payload.code ?? "OK", message: payload.message ?? "Đã lưu." };
   } catch {
-    return { ok: false, status: 502, message: "Loi goi WordPress GraphQL." };
+    return { ok: false, status: 502, message: "Lỗi gọi WordPress GraphQL." };
   }
 }
 
@@ -430,13 +430,13 @@ function extractMutationResult(payload: MutationResult | null | undefined): { ok
       ok: false,
       status: 400,
       code: payload?.code ?? "UNKNOWN",
-      message: payload?.message ?? "Thuc hien that bai.",
+      message: payload?.message ?? "Thực hiện thất bại.",
     };
   }
   return {
     ok: true,
     code: payload.code ?? "OK",
-    message: payload.message ?? "Thanh cong.",
+    message: payload.message ?? "Thành công.",
     id: typeof payload.id === "number" ? payload.id : undefined,
   };
 }
@@ -454,7 +454,7 @@ export async function wpGetOrderContactsV2(
     const payload = json.data?.dnsOrderContactsByOrderIdV2;
     return { ok: true, total: payload?.total ?? 0, nodes: payload?.nodes ?? [] };
   } catch {
-    return { ok: false, status: 502, message: "Loi goi WordPress GraphQL." };
+    return { ok: false, status: 502, message: "Lỗi gọi WordPress GraphQL." };
   }
 }
 
@@ -471,7 +471,7 @@ export async function wpGetOrderItemsV2(
     const payload = json.data?.dnsOrderItemsByOrderIdV2;
     return { ok: true, total: payload?.total ?? 0, nodes: payload?.nodes ?? [] };
   } catch {
-    return { ok: false, status: 502, message: "Loi goi WordPress GraphQL." };
+    return { ok: false, status: 502, message: "Lỗi gọi WordPress GraphQL." };
   }
 }
 
@@ -487,7 +487,7 @@ export async function wpUpsertOrderContactV2(
     }
     return extractMutationResult(json.data?.dnsUpsertOrderContactV2);
   } catch {
-    return { ok: false, status: 502, message: "Loi goi WordPress GraphQL." };
+    return { ok: false, status: 502, message: "Lỗi gọi WordPress GraphQL." };
   }
 }
 
@@ -505,7 +505,7 @@ export async function wpDeleteOrderContactV2(
     if (!result.ok) return result;
     return { ok: true, code: result.code, message: result.message };
   } catch {
-    return { ok: false, status: 502, message: "Loi goi WordPress GraphQL." };
+    return { ok: false, status: 502, message: "Lỗi gọi WordPress GraphQL." };
   }
 }
 
@@ -521,7 +521,7 @@ export async function wpUpsertOrderItemV2(
     }
     return extractMutationResult(json.data?.dnsUpsertOrderItemV2);
   } catch {
-    return { ok: false, status: 502, message: "Loi goi WordPress GraphQL." };
+    return { ok: false, status: 502, message: "Lỗi gọi WordPress GraphQL." };
   }
 }
 
@@ -539,7 +539,7 @@ export async function wpDeleteOrderItemV2(
     if (!result.ok) return result;
     return { ok: true, code: result.code, message: result.message };
   } catch {
-    return { ok: false, status: 502, message: "Loi goi WordPress GraphQL." };
+    return { ok: false, status: 502, message: "Lỗi gọi WordPress GraphQL." };
   }
 }
 
@@ -579,7 +579,7 @@ export async function wpGetMyUserContactsV2(
     }
     return { ok: true, items: json.data?.myUserContacts ?? [] };
   } catch {
-    return { ok: false, status: 502, message: "Loi goi WordPress GraphQL." };
+    return { ok: false, status: 502, message: "Lỗi gọi WordPress GraphQL." };
   }
 }
 
@@ -599,7 +599,7 @@ export async function wpUpsertMyUserContactV2(
     }
     return { ok: true, code: result.code, message: result.message, id: result.id };
   } catch {
-    return { ok: false, status: 502, message: "Loi goi WordPress GraphQL." };
+    return { ok: false, status: 502, message: "Lỗi gọi WordPress GraphQL." };
   }
 }
 
@@ -619,6 +619,6 @@ export async function wpDeleteMyUserContactV2(
     }
     return { ok: true, code: result.code, message: result.message };
   } catch {
-    return { ok: false, status: 502, message: "Loi goi WordPress GraphQL." };
+    return { ok: false, status: 502, message: "Lỗi gọi WordPress GraphQL." };
   }
 }

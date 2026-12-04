@@ -12,23 +12,23 @@ function parseId(raw: string): number {
 export async function DELETE(request: Request, context: { params: Promise<{ id: string }> }) {
   const requestId = createRequestId();
   if (!verifySameOriginCsrf(request)) {
-    return errorResponse("Yeu cau khong hop le.", 403, requestId);
+    return errorResponse("Yêu cầu không hợp lệ.", 403, requestId);
   }
 
   const endpoint = process.env.WP_GRAPHQL_URL;
   if (!endpoint) {
-    return errorResponse("Thieu WP_GRAPHQL_URL.", 500, requestId);
+    return errorResponse("Thiếu WP_GRAPHQL_URL.", 500, requestId);
   }
 
   const token = (await cookies()).get(WP_AUTH_COOKIE_NAME)?.value;
   if (!token) {
-    return errorResponse("Chua dang nhap.", 401, requestId);
+    return errorResponse("Chưa đăng nhập.", 401, requestId);
   }
 
   const { id: rawId } = await context.params;
   const id = parseId(rawId);
   if (id <= 0) {
-    return errorResponse("id khong hop le.", 400, requestId);
+    return errorResponse("id không hợp lệ.", 400, requestId);
   }
 
   const result = await wpDeleteMyUserContactV2(endpoint, token, id);

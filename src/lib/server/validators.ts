@@ -32,63 +32,63 @@ const DOMAIN_FIELDS: Array<DomainJsonField | DomainOverviewField> = [
 ];
 
 export const loginSchema = z.object({
-  username: z.string().trim().min(1, "Vui long nhap ten nguoi dung."),
-  password: z.string().min(1, "Vui long nhap mat khau."),
+  username: z.string().trim().min(1, "Vui lòng nhập tên người dùng."),
+  password: z.string().min(1, "Vui lòng nhập mật khẩu."),
 });
 
 const loginDomainNameSchema = z.string().trim().max(2048).transform(normalizeAuthDomain).pipe(
-  z.string().max(253).regex(/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/, "Ten mien khong hop le."),
+  z.string().max(253).regex(/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/, "Tên miền không hợp lệ."),
 );
 export const loginDomainSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("start"), domain: loginDomainNameSchema }),
   z.object({
     action: z.literal("verify"), domain: loginDomainNameSchema,
     challengeId: z.string().regex(/^[a-f0-9]{64}$/),
-    code: z.string().trim().regex(/^[0-9]{6}$/, "Ma dang nhap phai gom 6 chu so."),
+    code: z.string().trim().regex(/^[0-9]{6}$/, "Mã đăng nhập phải gồm 6 chữ số."),
   }),
   z.object({ action: z.literal("password"), domain: loginDomainNameSchema, password: z.string().min(1).max(4096) }),
 ]);
 
 export const forgotPasswordSchema = z.object({
-  email: z.string().trim().min(1, "Vui long nhap email hoac ten nguoi dung."),
+  email: z.string().trim().min(1, "Vui lòng nhập email hoặc tên người dùng."),
 });
 
 export const forgotPasswordDomainSchema = z.object({
   domain: z
     .string()
     .trim()
-    .min(3, "Vui long nhap ten mien.")
+    .min(3, "Vui lòng nhập tên miền.")
     .regex(
       /^(?:https?:\/\/)?(?:www\.)?[a-z0-9][a-z0-9.\-]*\.[a-z]{2,}(?:\/.*)?$/i,
-      "Ten mien khong hop le.",
+      "Tên miền không hợp lệ.",
     ),
-  email: z.string().trim().email("Email khong hop le."),
+  email: z.string().trim().email("Email không hợp lệ."),
 });
 
 export const registerSchema = z
   .object({
-    username: z.string().trim().min(3, "Ten nguoi dung toi thieu 3 ky tu."),
-    email: z.string().trim().email("Email khong hop le."),
-    password: z.string().min(8, "Mat khau toi thieu 8 ky tu."),
-    confirmPassword: z.string().min(1, "Vui long xac nhan mat khau."),
+    username: z.string().trim().min(3, "Tên người dùng tối thiểu 3 ký tự."),
+    email: z.string().trim().email("Email không hợp lệ."),
+    password: z.string().min(8, "Mật khẩu tối thiểu 8 ký tự."),
+    confirmPassword: z.string().min(1, "Vui lòng xác nhận mật khẩu."),
   })
   .refine((d) => d.password === d.confirmPassword, {
-    message: "Mat khau xac nhan khong khop.",
+    message: "Mật khẩu xác nhận không khớp.",
     path: ["confirmPassword"],
   });
 
 export const changePasswordSchema = z.object({
-  oldPassword: z.string().min(1, "Vui long nhap mat khau cu."),
-  newPassword: z.string().min(1, "Vui long nhap mat khau moi."),
-  confirmPassword: z.string().min(1, "Vui long nhap xac nhan mat khau."),
+  oldPassword: z.string().min(1, "Vui lòng nhập mật khẩu cũ."),
+  newPassword: z.string().min(1, "Vui lòng nhập mật khẩu mới."),
+  confirmPassword: z.string().min(1, "Vui lòng nhập xác nhận mật khẩu."),
 });
 
 export const sendEmailVerificationSchema = z.object({
-  email: z.string().trim().email("Email khong hop le.").toLowerCase(),
+  email: z.string().trim().email("Email không hợp lệ.").toLowerCase(),
 });
 
 export const verifyEmailSchema = z.object({
-  code: z.string().trim().regex(/^[0-9]{6}$/, "Ma xac thuc phai gom 6 chu so."),
+  code: z.string().trim().regex(/^[0-9]{6}$/, "Mã xác thực phải gồm 6 chữ số."),
 });
 
 export const saveDomainTabSchema = z.object({
@@ -101,10 +101,10 @@ export const linkDomainSchema = z.object({
   domain: z
     .string()
     .trim()
-    .min(3, "Vui long nhap ten mien.")
+    .min(3, "Vui lòng nhập tên miền.")
     .regex(
       /^(?:https?:\/\/)?(?:www\.)?[a-z0-9][a-z0-9.\-]*\.[a-z]{2,}(?:\/.*)?$/i,
-      "Ten mien khong hop le.",
+      "Tên miền không hợp lệ.",
     )
     .transform(normalizeAuthDomain),
   force: z.boolean().optional(),
@@ -134,26 +134,26 @@ export const saveUserContactSchema = z
   .passthrough()
   .superRefine((data, ctx) => {
     if (data.contactType !== "owner" && data.contactMode === "company") {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Technical, management va billing phai la contact ca nhan", path: ["contactMode"] });
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Technical, management và billing phải là contact cá nhân", path: ["contactMode"] });
     }
 
     if (data.contactMode === "company") {
       if (!data.companyName) {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Vui long nhap ten cong ty", path: ["companyName"] });
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Vui lòng nhập tên công ty", path: ["companyName"] });
       }
       if (!data.taxCode) {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Vui long nhap ma so thue", path: ["taxCode"] });
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Vui lòng nhập mã số thuế", path: ["taxCode"] });
       }
     } else if (!data.fullName) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Vui long nhap ho ten chu the", path: ["fullName"] });
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Vui lòng nhập họ ten chủ thể", path: ["fullName"] });
     }
 
     if (data.birthday && !/^\d{4}-\d{2}-\d{2}$/.test(data.birthday)) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Ngay sinh khong hop le", path: ["birthday"] });
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Ngày sinh không hợp lệ", path: ["birthday"] });
     }
 
     if (data.email && !/^\S+@\S+\.\S+$/.test(data.email)) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Email khong hop le", path: ["email"] });
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Email không hợp lệ", path: ["email"] });
     }
   });
 
@@ -165,7 +165,7 @@ export function parseBodyOrThrow<T>(schema: z.ZodSchema<T>, body: unknown): T {
   const parsed = schema.safeParse(body);
   if (!parsed.success) {
     const firstIssue = parsed.error.issues[0];
-    throw new Error(firstIssue?.message || "Du lieu khong hop le.");
+    throw new Error(firstIssue?.message || "Dữ liệu không hợp lệ.");
   }
   return parsed.data;
 }
